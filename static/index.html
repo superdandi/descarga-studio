@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DESCARGA.STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=VT323&family=Exo+2:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>" />
+</head>
+<body>
+  <canvas id="rain"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header>
+      <h1 class="glitch-title" data-text="DESCARGA.STUDIO">DESCARGA.STUDIO</h1>
+      <p class="subtitle">estudio · <span class="neon-amber">MP3 320 kbps CBR</span> · sin anuncios · tu red local</p>
+    </header>
+
+    <section class="card-cyber input-card">
+      <label class="tick" for="query">&gt;_ QUERY / URL (una por línea, o pegá un bloque con varios enlaces)</label>
+      <div class="row input-row">
+        <textarea id="query" class="terminal-input terminal-textarea" spellcheck="false" autocomplete="off" rows="4"
+          placeholder="pega enlaces de youtube/spotify o escribe búsquedas…&#10;un ítem por línea; también detecta varios enlaces en el mismo texto"></textarea>
+        <button id="btn-go" class="btn btn-cyan">▶ DESCARGAR</button>
+      </div>
+
+      <div class="mode-box">
+        <span class="source-label">MODO:</span>
+        <button id="mode-audio" class="chip active" data-mode="audio">♪ MÚSICA (MP3)</button>
+        <button id="mode-video" class="chip" data-mode="video">▶ VIDEO (MP4)</button>
+        <span id="quality-box" class="quality-box hidden">
+          <span class="source-label">CALIDAD:</span>
+          <select id="quality" class="terminal-select">
+            <option value="max" selected>MÁXIMA</option>
+            <option value="2160">2160p (4K)</option>
+            <option value="1440">1440p (2K)</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="360">360p</option>
+          </select>
+        </span>
+      </div>
+
+      <div id="source-box" class="source-box">
+        <span class="source-label">BÚSQUEDAS EN:</span>
+        <button id="src-youtube" class="chip active" data-src="youtube">YOUTUBE</button>
+        <button id="src-spotify" class="chip" data-src="spotify">SPOTIFY</button>
+        <span class="source-hint dim">(las URLs se detectan solas)</span>
+      </div>
+    </section>
+
+    <section id="jobs" class="jobs" aria-live="polite"></section>
+
+    <footer>
+      <span class="dim">descarga-studio · taller cyberpunk · ética del copyleft en tu estudio</span>
+    </footer>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
