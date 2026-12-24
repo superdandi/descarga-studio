@@ -70,3 +70,23 @@ sudo trust anchor descarga-studio-CA.pem
   LAN actual). No la des para "confiar en todo Internet": es una CA para esta red.
 - Si un dispositivo no puede confiar en la CA (p.ej. un celular limitado), aún puedes usar
   la URL desde el computador del estudio (`https://localhost:8765`) que ya es de confianza.
+
+---
+
+## 3. Visibilidad en Vizcoso Tools (solo LAN)
+
+El hub público (`https://superdandi.github.io/vizcoso-tools/`) muestra la tarjeta de
+Descarga Studio **solo si el visitante puede alcanzar** `https://192.168.1.94:8765/api/health`.
+El servidor responde CORS únicamente a `https://superdandi.github.io` (y `localhost:3000`
+en desarrollo) con `Access-Control-Allow-Private-Network: true`, y devuelve
+`{"ok": true, "app": "descarga-studio", ...}` como marca de identidad.
+
+- Desde cualquier equipo de tu LAN **con la CA instalada**: aparece la card y el botón
+  **Abrir (local)** apunta a `https://192.168.1.94:8765/`.
+- Desde fuera de tu LAN (o sin CA confiable): la card **no aparece**; solo se ven las
+  3 herramientas públicas.
+
+**Recomendación:** reservar `192.168.1.94` en el DHCP del router para que la IP no cambie.
+Si cambia, `certs/chequear.sh` regenera el certificado al reiniciar el servicio, pero la URL
+del hub hay que actualizarla (`src/data/projects.ts` y `LAN_HEALTH_URL` en
+`src/components/ProjectsGrid.tsx`).

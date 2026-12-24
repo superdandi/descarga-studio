@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 import downloads
@@ -39,6 +39,31 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="descarga-studio", version="0.1", lifespan=lifespan)
 downloads.TMP_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+# El hub público (vizcoso-tools) Consulta /api/health para saber si el visitante
+# está dentro de la LAN y puede usar esta herramienta. Solo se permite ese origen.
+HUB_ORIGINS = {"https://superdandi.github.io", "http://localhost:3000"}
+
+
+@app.middleware("http")
+async def lan_health_cors(request: Request, call_next):
+    origin = request.headers.get("origin", "")
+    if request.url.path == "/api/health" and origin in HUB_ORIGINS:
+        headers = {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": "GET, OPTIONS",
+            "Access-Control-Allow-Headers": "*",
+            "Access-Control-Allow-Private-Network": "true",
+            "Vary": "Origin",
+        }
+        if request.method == "OPTIONS":
+            headers["Access-Control-Max-Age"] = "600"
+            return Response(status_code=204, headers=headers)
+        response = await call_next(request)
+        for key, value in headers.items():
+            response.headers[key] = value
+        return response
+    return await call_next(request)
 
 
 def _sse(payload: dict) -> str:
@@ -197,6 +222,7 @@ async def api_health():
     return JSONResponse(
         {
             "ok": True,
+            "app": "descarga-studio",
             "jobs": {jid: j.state for jid, j in downloads.JOBS.items()},
         }
     )
